@@ -33,7 +33,8 @@ lässt sich die genaue Ausgangsversion aus den Dateien selbst nicht mehr auslese
 | `outfit-800.woff2` | 800 (ExtraBold) | normal | 17.620 Bytes |
 
 Eingebunden per `@font-face` in `index.html` und `admin.html` (sowie `demo/index.html`,
-das ebenfalls auf `/assets/fonts/` verweist).
+das ebenfalls auf `/assets/fonts/` verweist). Die Demo wird allein aus `demo/`
+ausgeliefert, deshalb liegt unter `demo/assets/fonts/` eine identische Kopie.
 
 ### Weitergabe
 

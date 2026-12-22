@@ -107,7 +107,7 @@
       "version": "unbekannt",
       "purl": "pkg:generic/outfit",
       "scope": "required",
-      "description": "Font-Subset, selbst gehostet als woff2 in 5 Schnitten (400-800) unter assets/fonts/. Die frueher doppelt vorhandene, von keiner Seite angefragte Kopie unter demo/assets/fonts/ wurde entfernt; alle @font-face verweisen absolut auf /assets/fonts/.",
+      "description": "Font-Subset, selbst gehostet als woff2 in 5 Schnitten (400-800) unter assets/fonts/. Alle @font-face verweisen absolut auf /assets/fonts/. Die Demo wird allein aus demo/ ausgeliefert und braucht deshalb eine identische Kopie unter demo/assets/fonts/.",
       "licenses": [
         {
           "license": {
