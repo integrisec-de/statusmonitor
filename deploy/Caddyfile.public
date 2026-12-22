@@ -11,9 +11,8 @@
 #
 # Voraussetzung: Caddy ab 2.11.9. Hostname unten anpassen. Prüfen: caddy validate --config Caddyfile
 # ══════════════════════════════════════════════════════════════════
-
 {
-	email it@example.de          # ACME-Kontakt für Let's Encrypt
+	email it@example.de # ACME-Kontakt für Let's Encrypt
 }
 
 status.ihre-domain.de {

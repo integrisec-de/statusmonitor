@@ -261,6 +261,7 @@ sudo mkdir -p /opt/statusmonitor
 sudo cp -r statusmonitor-intern/* /opt/statusmonitor/
 sudo chown -R statusmonitor:statusmonitor /opt/statusmonitor
 sudo chmod 600 /opt/statusmonitor/dns.env
+sudo chmod +x /opt/statusmonitor/caddy
 sudo cp /opt/statusmonitor/statusmonitor.service /etc/systemd/system/
 sudo systemctl daemon-reload
 sudo systemctl enable --now statusmonitor
@@ -399,7 +400,8 @@ sudo useradd --system --no-create-home --shell /usr/sbin/nologin statusmonitor
 sudo mkdir -p /opt/statusmonitor-public
 sudo cp -r statusmonitor-public/* /opt/statusmonitor-public/
 sudo chown -R statusmonitor:statusmonitor /opt/statusmonitor-public
-# Hostname im Caddyfile anpassen, Caddy-Binary dazulegen
+sudo chmod +x /opt/statusmonitor-public/caddy
+# Hostname im Caddyfile anpassen
 sudo cp /opt/statusmonitor-public/statusmonitor-public.service /etc/systemd/system/
 sudo systemctl daemon-reload
 sudo systemctl enable --now statusmonitor-public

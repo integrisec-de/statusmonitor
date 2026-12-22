@@ -13,7 +13,6 @@
 # VORAUSSETZUNG: Caddy ab 2.11.9, Binary MIT dem DNS-Plugin des Providers.
 # Prüfen:  caddy validate --config Caddyfile
 # ══════════════════════════════════════════════════════════════════
-
 {
 	# E-Mail für Let's Encrypt (Ablauf-Hinweise). Anpassen.
 	email it@example.de
