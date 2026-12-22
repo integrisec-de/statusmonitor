@@ -1,4 +1,15 @@
-# Cloudflare Pages: gezielt nur der Editor, nicht global –
+# Cloudflare Pages: Sicherheits-Header für alle Seiten.
+/*
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+# noindex gezielt nur für den Editor, nicht global –
 # die öffentliche Statusseite soll indexierbar bleiben.
+# Pages liefert den Editor auch unter /admin aus.
 /admin.html
+  X-Robots-Tag: noindex, nofollow
+/admin
   X-Robots-Tag: noindex, nofollow

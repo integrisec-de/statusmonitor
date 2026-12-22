@@ -9,7 +9,7 @@
 # (Nicht öffentlich erreichbar? Dann DNS-Challenge wie im internen Caddyfile:
 #  tls { dns <provider> {env.DNS_API_TOKEN} } – Binary mit DNS-Plugin erforderlich.)
 #
-# Hostname unten anpassen. Prüfen: caddy validate --config Caddyfile
+# Voraussetzung: Caddy ab 2.11.9. Hostname unten anpassen. Prüfen: caddy validate --config Caddyfile
 # ══════════════════════════════════════════════════════════════════
 
 {
@@ -19,7 +19,23 @@
 status.ihre-domain.de {
 	root * ./site
 	encode gzip
-	file_server
+	file_server {
+		# Steuerdatei für Cloudflare Pages, hier ohne Funktion
+		hide _headers
+	}
+
+	# Sicherheits-Header
+	header {
+		Content-Security-Policy "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "SAMEORIGIN"
+		Referrer-Policy "no-referrer"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+	}
+
+	# Das Badge lädt die status.json von Ihrer Website aus, also von einer anderen
+	# Domain. Die Datei ist öffentlich, deshalb darf jede Herkunft sie lesen.
+	header /status.json Access-Control-Allow-Origin "*"
 
 	log {
 		output file ./caddy-zugriff.log

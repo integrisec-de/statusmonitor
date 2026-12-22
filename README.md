@@ -72,14 +72,17 @@ Die vollständige Liste steht in [`FEATURES.md`](FEATURES.md).
 ## Schnellstart
 
 **Variante A — Cloudflare Pages (öffentliche Seite):**
-1. Dateien in ein Verzeichnis legen.
+1. Paket bauen (`deploy/paketieren.sh` bzw. `.ps1`). Hochgeladen wird **nur** der Ordner
+   `deploy/build/statusmonitor-public/site`, nie das ganze Repo: Sonst wäre auch die
+   interne `status-intern.json` öffentlich abrufbar.
 2. Über das Cloudflare-Dashboard (Workers & Pages → Create → Pages → Upload assets) oder
    per Wrangler hochladen:
    ```
-   npx wrangler pages deploy . --project-name=status --branch=main --commit-dirty=true
+   npx wrangler pages deploy deploy/build/statusmonitor-public/site --project-name=status --branch=main
    ```
 3. Eigene Domain verbinden (z. B. `status.ihre-domain.de`).
-4. Editor (`admin.html`) hinter Cloudflare Access (kostenloser Plan) mit MFA absichern.
+4. Der Editor (`admin.html`) ist nicht im Paket. Wer ihn öffentlich braucht, legt ihn dazu
+   und sichert die Pfade `/admin` **und** `/admin.html` hinter Cloudflare Access (kostenloser Plan) mit MFA ab.
 
 **Variante B — interne Seite mit Caddy (kein Docker):**
 1. Paket bauen (`deploy/paketieren.sh` bzw. `.ps1`) und die Caddy-Binary dazulegen.

@@ -250,7 +250,9 @@ function uid(prefix) {
   const n = Math.floor(Math.random()*9000+1000);
   return `${prefix}-${y}-${n}`;
 }
-function esc(s){const d=document.createElement("div");d.textContent=s??"";return d.innerHTML;}
+/* Maskiert auch Anführungszeichen, weil die Werte ebenso in Attributen stehen. */
+const ESC_ZEICHEN = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, z => ESC_ZEICHEN[z]); }
 function toLocalInput(iso){ if(!iso) return ""; const d=new Date(iso); const off=d.getTimezoneOffset(); const l=new Date(d.getTime()-off*60000); return l.toISOString().slice(0,16); }
 function fromLocalInput(v){ return v ? new Date(v).toISOString() : ""; }
 function todayStr(){ const d=new Date(); const off=d.getTimezoneOffset(); return new Date(d.getTime()-off*60000).toISOString().slice(0,10); }

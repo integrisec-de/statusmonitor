@@ -118,8 +118,10 @@ ob das Plugin drin ist:
 caddy list-modules | grep dns.providers
 ```
 
-> **Getestet mit Caddy 2.11.x.** Neuere Fassungen laufen erfahrungsgemäß ohne
-> Änderung, sind aber nicht geprüft. Welche Binary tatsächlich ausgeliefert wurde,
+> **Mindestens Caddy 2.11.9 verwenden.** Ältere Fassungen haben bekannte Schwachstellen;
+> unter Windows ließ sich vor 2.11.4 sogar der Editor-Login umgehen. Das Paketier-Skript
+> warnt bei einer zu alten Binary. Neuere Fassungen laufen erfahrungsgemäß ohne Änderung,
+> sind aber nicht geprüft. Welche Binary tatsächlich ausgeliefert wurde,
 > steht in der `VERSIONEN.txt` des jeweiligen Pakets – wichtig, wenn zu Caddy eine
 > Schwachstelle gemeldet wird und Sie wissen müssen, wer welchen Stand hat.
 
@@ -335,6 +337,11 @@ Die öffentliche `status.json` für die Außenseite wird separat exportiert und 
 
 App-Update: neues Paket bauen, `site/` ersetzen (Daten-JSON ggf. behalten), Dienst neu
 laden. Caddy-Update: neue Binary (mit DNS-Plugin) austauschen, Dienst neu starten.
+Caddy aktualisiert sich nicht selbst: Sicherheitsmeldungen unter
+<https://github.com/caddyserver/caddy/security/advisories> im Blick behalten.
+
+Zertifikate und Schlüssel liegen unter Linux in `/var/lib/statusmonitor` (nur für den
+Dienstbenutzer lesbar) und werden beim ersten Start angelegt.
 
 ---
 
@@ -388,11 +395,13 @@ Unterschiede zum internen Bundle:
 
 **Installieren (Linux):**
 ```
+sudo useradd --system --no-create-home --shell /usr/sbin/nologin statusmonitor
 sudo mkdir -p /opt/statusmonitor-public
 sudo cp -r statusmonitor-public/* /opt/statusmonitor-public/
 sudo chown -R statusmonitor:statusmonitor /opt/statusmonitor-public
 # Hostname im Caddyfile anpassen, Caddy-Binary dazulegen
 sudo cp /opt/statusmonitor-public/statusmonitor-public.service /etc/systemd/system/
+sudo systemctl daemon-reload
 sudo systemctl enable --now statusmonitor-public
 ```
 
