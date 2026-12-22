@@ -36,6 +36,8 @@ New-Item -ItemType Directory -Path $siteP -Force | Out-Null
 Copy-Item (Join-Path $repo "index.html") $siteP
 Copy-Item (Join-Path $repo "status.json") $siteP
 Copy-Item (Join-Path $repo "badge.js") $siteP
+# Header für Cloudflare Pages (Caddy blendet die Datei aus)
+Copy-Item (Join-Path $repo "_headers") $siteP
 Copy-Item (Join-Path $repo "assets") $siteP -Recurse
 Copy-Item (Join-Path $PSScriptRoot "Caddyfile.public") (Join-Path $outP "Caddyfile")
 Copy-Item (Join-Path $PSScriptRoot "statusmonitor-public.service") $outP
@@ -110,6 +112,8 @@ foreach ($schriftdatei in @("OFL.txt", "FONTS.md")) {
 # bzw. deploy/caddy.exe bereitgelegt, wandert sie in beide Pakete, und Version,
 # Groesse und Pruefsumme landen in VERSIONEN.txt. Damit laesst sich spaeter
 # beantworten, welcher Caddy-Stand bei welchem Kunden liegt.
+$caddyMindest = [version]"2.11.9"   # aeltere Fassungen haben bekannte Schwachstellen
+$caddyAlt = 0
 $caddyQuelle = $null
 foreach ($kandidat in @((Join-Path $PSScriptRoot "caddy"), (Join-Path $PSScriptRoot "caddy.exe"))) {
     if (Test-Path $kandidat) { $caddyQuelle = $kandidat; break }
@@ -138,6 +142,9 @@ if ($caddyQuelle) {
     # (haeufig wird unter Windows fuer einen Linux-Server gepackt).
     $caddyVersion = $null
     try { $caddyVersion = (& $caddyQuelle version 2>$null | Select-Object -First 1) } catch { }
+    if ("$caddyVersion" -match '^v(\d+\.\d+\.\d+)') {
+        if ([version]$Matches[1] -lt $caddyMindest) { $caddyAlt = 1 }
+    } else { $caddyAlt = 2 }
     if (-not $caddyVersion) { $caddyVersion = "nicht auslesbar (Binary fuer andere Plattform)" }
     foreach ($ziel in @($out, $outP)) {
         Copy-Item $caddyQuelle (Join-Path $ziel $caddyDatei)
@@ -164,6 +171,11 @@ Write-Output "Noch erledigen:"
 if ($caddyFehlt) {
     Write-Output "  - Caddy-Binary nach deploy/caddy bzw. deploy/caddy.exe legen und neu bauen"
     Write-Output "    -> https://caddyserver.com/download (intern mit DNS-Plugin)"
+}
+if ($caddyAlt -eq 1) {
+    Write-Output "  - CADDY VERALTET: $caddyVersion, noetig ist mindestens v$caddyMindest. Neu laden und neu bauen"
+} elseif ($caddyAlt -eq 2) {
+    Write-Output "  - Caddy-Version selbst pruefen (caddy version), noetig ist mindestens v$caddyMindest"
 }
 Write-Output "  - Internes Caddyfile: Editor-Login setzen (caddy hash-password)"
 Write-Output "  - Hostnamen in beiden Caddyfiles anpassen"

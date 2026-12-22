@@ -513,7 +513,9 @@ function dauerText(von, bis) {
   if (std > 0) return `${std} Std ${m} Min`;
   return `${m} Min`;
 }
-function esc(s) { const d = document.createElement("div"); d.textContent = s ?? ""; return d.innerHTML; }
+/* Maskiert auch Anführungszeichen, weil die Werte ebenso in Attributen stehen. */
+const ESC_ZEICHEN = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, z => ESC_ZEICHEN[z]); }
 
 /* ---------- NIS2-Countdown ---------- */
 function fristStatus(iso) {

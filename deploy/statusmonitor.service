@@ -12,6 +12,13 @@ User=statusmonitor
 Group=statusmonitor
 WorkingDirectory=/opt/statusmonitor
 
+# Ablage für Zertifikate und Schlüssel: /var/lib/statusmonitor. Der Dienstbenutzer hat
+# kein Home-Verzeichnis, ohne diese Angaben kann Caddy kein Zertifikat speichern.
+StateDirectory=statusmonitor
+StateDirectoryMode=0700
+Environment=XDG_DATA_HOME=/var/lib/statusmonitor
+Environment=XDG_CONFIG_HOME=/var/lib/statusmonitor
+
 # DNS-API-Token für die HTTPS-Challenge (Datei mit Rechten 600).
 # Das "-" macht die Datei optional (HTTP-Fallback braucht sie nicht).
 EnvironmentFile=-/opt/statusmonitor/dns.env

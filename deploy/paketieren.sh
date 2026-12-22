@@ -31,6 +31,8 @@ rm -rf "$outP"
 mkdir -p "$siteP"
 # Inhalt identisch zur Cloudflare-Auslieferung: index.html (public-Default), status.json, badge.js, assets/
 cp "$repo/index.html" "$repo/status.json" "$repo/badge.js" "$siteP/"
+# Header für Cloudflare Pages (Caddy blendet die Datei aus)
+cp "$repo/_headers" "$siteP/"
 cp -r "$repo/assets" "$siteP/"
 cp "$here/Caddyfile.public" "$outP/Caddyfile"
 cp "$here/statusmonitor-public.service" "$here/README.md" "$here/ANLEITUNG.md" "$outP/"
@@ -103,6 +105,8 @@ done
 # Groesse und Pruefsumme landen in VERSIONEN.txt. Damit laesst sich spaeter
 # beantworten, welcher Caddy-Stand bei welchem Kunden liegt - etwa wenn eine
 # Schwachstelle gemeldet wird.
+caddy_mindest="2.11.9"   # aeltere Fassungen haben bekannte Schwachstellen
+caddy_alt=0
 caddy_quelle=""
 for kandidat in "$here/caddy" "$here/caddy.exe"; do
 	[ -f "$kandidat" ] && { caddy_quelle="$kandidat"; break; }
@@ -126,6 +130,12 @@ if [ -n "$caddy_quelle" ]; then
 	# Die Version laesst sich nur auslesen, wenn die Binary zur Bauplattform passt
 	# (haeufig wird unter Windows fuer einen Linux-Server gepackt).
 	caddy_version="$("$caddy_quelle" version 2>/dev/null | head -1)"
+	caddy_nummer="$(printf '%s' "$caddy_version" | sed -n 's/^v\([0-9][0-9.]*\).*/\1/p')"
+	if [ -z "$caddy_nummer" ]; then
+		caddy_alt=2
+	elif [ "$(printf '%s\n' "$caddy_mindest" "$caddy_nummer" | sort -V | head -1)" != "$caddy_mindest" ]; then
+		caddy_alt=1
+	fi
 	[ -n "$caddy_version" ] || caddy_version="nicht auslesbar (Binary fuer andere Plattform)"
 	for ziel in "$out" "$outP"; do
 		cp "$caddy_quelle" "$ziel/$caddy_datei"
@@ -152,6 +162,11 @@ echo "Noch erledigen:"
 if [ "$caddy_fehlt" -ne 0 ]; then
 	echo "  - Caddy-Binary nach deploy/caddy bzw. deploy/caddy.exe legen und neu bauen"
 	echo "    -> https://caddyserver.com/download (intern mit DNS-Plugin)"
+fi
+if [ "$caddy_alt" -eq 1 ]; then
+	echo "  - CADDY VERALTET: $caddy_version, noetig ist mindestens v$caddy_mindest. Neu laden und neu bauen"
+elif [ "$caddy_alt" -eq 2 ]; then
+	echo "  - Caddy-Version selbst pruefen (caddy version), noetig ist mindestens v$caddy_mindest"
 fi
 echo "  - Internes Caddyfile: Editor-Login setzen (caddy hash-password)"
 echo "  - Hostnamen in beiden Caddyfiles anpassen"

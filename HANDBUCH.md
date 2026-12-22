@@ -57,23 +57,28 @@ einer internen Störung erreichbar bleibt. Empfohlen: Cloudflare Pages (kostenlo
 
 1. Melden Sie sich bei Cloudflare an und öffnen Sie **Workers & Pages**.
 2. **Create → Pages → Upload assets**. Vergeben Sie einen Projektnamen (z. B. `status`).
-3. Laden Sie die Dateien hoch (mindestens `index.html`, `status.json`, der Ordner
-   `assets/`; optional `badge.js`). Den Editor `admin.html` laden Sie ebenfalls hoch,
-   wenn Sie ihn von außen erreichbar machen wollen (siehe A.4).
+3. Bauen Sie das Paket (`deploy/paketieren.ps1` bzw. `.sh`) und laden Sie den Inhalt von
+   `deploy/build/statusmonitor-public/site` hoch. Den Editor `admin.html` legen Sie nur
+   dazu, wenn Sie ihn von außen erreichbar machen wollen (siehe A.4).
 4. Verbinden Sie Ihre eigene Domain, z. B. `status.ihre-domain.de`
    (Pages-Projekt → Custom domains).
 
 Alternativ per Kommandozeile (Wrangler), falls Sie das bevorzugen:
 ```
-npx wrangler pages deploy . --project-name=status --branch=main --commit-dirty=true
+npx wrangler pages deploy deploy/build/statusmonitor-public/site --project-name=status --branch=main
 ```
+
+> **Wichtig:** Laden Sie nie das ganze Repo-Verzeichnis und nie die `status-intern.json`
+> hoch. Sie enthält Namen, interne Notizen und NIS-2-Angaben und wäre dort für jeden
+> abrufbar.
 
 Aktualisierungen erfolgen, indem Sie die geänderten Dateien (in der Regel `status.json`)
 erneut hochladen.
 
 ### Variante A2 — klassischer Webserver
 
-1. Kopieren Sie die Dateien in das Web-Verzeichnis (z. B. `/var/www/status`).
+1. Kopieren Sie den Inhalt von `deploy/build/statusmonitor-public/site` in das
+   Web-Verzeichnis (z. B. `/var/www/status`), nicht das ganze Repo.
 2. Stellen Sie sicher, dass `index.html` und `status.json` im selben Verzeichnis liegen.
 3. Rufen Sie die Seite über die übliche URL auf.
 
@@ -110,6 +115,8 @@ Der Editor (`admin.html`) darf nur von berechtigten Personen erreichbar sein.
   **Cloudflare Access** (im kostenlosen Plan enthalten) ab — Anmeldung per
   Single-Sign-On und Zwei-Faktor. So kann die zuständige Person die öffentliche Meldung
   auch von unterwegs setzen, ohne dass Ihr internes Netz verfügbar sein muss.
+  Schützen Sie beide Pfade, `/admin` **und** `/admin.html`: Cloudflare Pages liefert den
+  Editor unter `/admin` aus.
 - **Interner Editor (für die Rolle „IT"):** über die in Caddy hinterlegte **Basic-Auth**
   absichern (Login auf `admin.html`, siehe `deploy/ANLEITUNG.md`); zusätzlich Zugriff auf
   das interne Netz beschränken.

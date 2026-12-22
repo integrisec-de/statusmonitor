@@ -9,6 +9,13 @@ Type=simple
 User=statusmonitor
 Group=statusmonitor
 WorkingDirectory=/opt/statusmonitor-public
+
+# Ablage für Zertifikate und Schlüssel: /var/lib/statusmonitor-public. Der Dienstbenutzer hat
+# kein Home-Verzeichnis, ohne diese Angaben kann Caddy kein Zertifikat speichern.
+StateDirectory=statusmonitor-public
+StateDirectoryMode=0700
+Environment=XDG_DATA_HOME=/var/lib/statusmonitor-public
+Environment=XDG_CONFIG_HOME=/var/lib/statusmonitor-public
 ExecStart=/opt/statusmonitor-public/caddy run --config /opt/statusmonitor-public/Caddyfile
 ExecReload=/opt/statusmonitor-public/caddy reload --config /opt/statusmonitor-public/Caddyfile
 Restart=on-failure
