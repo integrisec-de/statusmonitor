@@ -9,7 +9,7 @@ Third-party components
 ================================================================================
 
 Outfit typeface
-    Files: assets/fonts/outfit-*.woff2
+    Files: assets/fonts/outfit-*.woff2 (copy in demo/assets/fonts/)
     Copyright 2021 The Outfit Project Authors
     Licensed under the SIL Open Font License, Version 1.1.
     License text: assets/fonts/OFL.txt
